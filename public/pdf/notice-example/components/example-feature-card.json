@@ -1,0 +1,62 @@
+{
+  "type": "column",
+  "style": {
+    "flex": 1,
+    "backgroundColor": "{{ styleVars.customCardBg | default: '#f8fafc' }}",
+    "borderWidth": 1,
+    "borderColor": "$theme.border",
+    "borderRadius": "{{ styleVars.defaultBorderRadius | default: 6 }}",
+    "padding": 12
+  },
+  "children": [
+    {
+      "type": "row",
+      "style": {
+        "justifyContent": "space-between",
+        "alignItems": "center",
+        "marginBottom": 6
+      },
+      "children": [
+        {
+          "type": "text",
+          "text": "{{ title }}",
+          "style": {
+            "fontSize": 10,
+            "fontWeight": "bold",
+            "color": "$theme.primary"
+          }
+        },
+        {
+          "type": "view",
+          "style": {
+            "backgroundColor": "#dbeafe",
+            "paddingHorizontal": 6,
+            "paddingVertical": 2,
+            "borderRadius": 4
+          },
+          "children": [
+            {
+              "type": "text",
+              "text": "{{ badgeText | default: 'EXEMPLE' }}",
+              "style": {
+                "fontSize": 7,
+                "fontWeight": "bold",
+                "color": "#1d4ed8"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "text",
+      "text": "{{ desc }}",
+      "style": {
+        "fontSize": 8.5,
+        "color": "$theme.muted",
+        "lineHeight": 1.4
+      }
+    }
+  ]
+}
+

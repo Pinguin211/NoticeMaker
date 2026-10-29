@@ -1,0 +1,16 @@
+[
+  {
+    "id": "notice-example",
+    "title": "Notice d'Exemple - Générateur PDF Modèle Example-X",
+    "description": "Exemple de template PDF modulaire NoticeMaker",
+    "author": "NoticeMaker Technologies",
+    "version": "1.0.0-example",
+    "hasVars": true,
+    "components": [
+      "example-alert.json",
+      "example-feature-card.json",
+      "example-header.json",
+      "example-specs-table.json"
+    ]
+  }
+]

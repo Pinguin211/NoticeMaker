@@ -1,0 +1,19 @@
+{
+  "type": "table",
+  "bordered": true,
+  "striped": true,
+  "columns": [
+    { "key": "param", "label": "Paramètre Technique d'Exemple", "width": "50%" },
+    { "key": "val", "label": "Valeur Définie dans vars.json", "width": "50%" }
+  ],
+  "rows": [
+    { "param": "Nom de l'équipement", "val": "{{ product.name }}" },
+    { "param": "Modèle certifié", "val": "{{ product.model }}" },
+    { "param": "Numéro de série", "val": "{{ product.serialNumber }}" },
+    { "param": "Puissance nominale", "val": "{{ product.power }}" },
+    { "param": "Pression de service max", "val": "{{ product.pressureMax }}" },
+    { "param": "Masse totale en charge", "val": "{{ product.weight }}" },
+    { "param": "État opérationnel", "val": "{{ product.status }}" }
+  ]
+}
+

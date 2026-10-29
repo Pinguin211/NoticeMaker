@@ -1,0 +1,38 @@
+# Logs
+logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+lerna-debug.log*
+
+# Diagnostic & build info
+.tmp
+*.tsbuildinfo
+
+# Dependencies
+node_modules/
+
+# Production build output
+dist/
+dist-ssr/
+
+# Local env & workspace files
+.local/
+.idea/
+.vscode/*
+!.vscode/extensions.json
+!.vscode/settings.json
+*.sublime-project
+*.sublime-workspace
+.DS_Store
+Thumbs.db
+
+# -----------------------------------------------------------------------------
+# Projets PDF (public/pdf/)
+# Ignorer tous les projets personnalisés créés dans public/pdf/
+# SAUF le projet d'exemple de référence (notice-example)
+# -----------------------------------------------------------------------------
+public/pdf/*/
+!public/pdf/notice-example/

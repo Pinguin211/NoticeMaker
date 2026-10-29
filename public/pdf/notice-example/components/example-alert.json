@@ -1,0 +1,42 @@
+{
+  "type": "row",
+  "style": {
+    "backgroundColor": "{{ bgColor | default: '#fef3c7' }}",
+    "borderLeftWidth": 4,
+    "borderLeftColor": "{{ accentColor | default: '#f59e0b' }}",
+    "borderRadius": "{{ styleVars.defaultBorderRadius | default: 6 }}",
+    "padding": 10,
+    "marginVertical": 8,
+    "alignItems": "flex-start"
+  },
+  "children": [
+    {
+      "type": "column",
+      "style": {
+        "flex": 1
+      },
+      "children": [
+        {
+          "type": "text",
+          "text": "{{ title | default: 'Information Importante' }}",
+          "style": {
+            "fontSize": 9.5,
+            "fontWeight": "bold",
+            "color": "{{ accentColor | default: '#92400e' }}",
+            "marginBottom": 3
+          }
+        },
+        {
+          "type": "text",
+          "text": "{{ message }}",
+          "style": {
+            "fontSize": 8.5,
+            "lineHeight": 1.45,
+            "color": "{{ textColor | default: '#451a03' }}"
+          }
+        }
+      ]
+    }
+  ]
+}
+

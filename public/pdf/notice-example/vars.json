@@ -1,0 +1,49 @@
+{
+  "projectInfo": {
+    "name": "Notice d'Exemple NoticeMaker",
+    "version": "1.0.0-example",
+    "date": "29 Octobre 2026",
+    "author": "Équipe NoticeMaker"
+  },
+  "company": {
+    "name": "NoticeMaker Technologies",
+    "department": "Département R&D et Documentation",
+    "contact": "contact@noticemaker-example.com",
+    "website": "https://noticemaker.local"
+  },
+  "product": {
+    "name": "Générateur PDF Modèle Example-X",
+    "model": "EX-2026-ALPHA",
+    "serialNumber": "SN-EXAMPLE-001",
+    "status": "Opérationnel",
+    "power": "22 kW",
+    "pressureMax": "400 bar",
+    "weight": "850 kg"
+  },
+  "client": {
+    "company": "Entreprise Partenaire Exemple",
+    "site": "Usine Démo de Lyon",
+    "reference": "REF-DEMO-2026"
+  },
+  "styleVars": {
+    "primaryColor": "#2563eb",
+    "accentColor": "#f59e0b",
+    "dangerColor": "#dc2626",
+    "successColor": "#16a34a",
+    "customCardBg": "#f8fafc",
+    "defaultBorderRadius": 6,
+    "titleFontSize": 20
+  },
+  "theme": {
+    "colors": {
+      "primary": "#1d4ed8",
+      "secondary": "#0284c7",
+      "accent": "#f59e0b",
+      "text": "#0f172a",
+      "muted": "#64748b",
+      "surface": "#f8fafc",
+      "border": "#e2e8f0"
+    }
+  }
+}
+

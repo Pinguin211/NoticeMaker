@@ -1,0 +1,303 @@
+{
+  "$schema": "../schema.json",
+  "meta": {
+    "title": "Notice d'Exemple - {{ product.name }}",
+    "author": "{{ company.name }}",
+    "subject": "Exemple de template PDF modulaire NoticeMaker",
+    "keywords": ["exemple", "notice", "template", "noticemaker"],
+    "version": "{{ projectInfo.version }}"
+  },
+  "theme": {
+    "colors": {
+      "primary": "#1d4ed8",
+      "secondary": "#0284c7",
+      "accent": "#f59e0b",
+      "text": "#0f172a",
+      "muted": "#64748b",
+      "surface": "#f8fafc",
+      "border": "#e2e8f0",
+      "danger": "#dc2626",
+      "warning": "#d97706",
+      "success": "#16a34a"
+    }
+  },
+  "pages": [
+    {
+      "id": "page-1-presentation",
+      "size": "A4",
+      "orientation": "portrait",
+      "padding": 40,
+      "footer": {
+        "show": true,
+        "format": "NoticeMaker Exemple — Page {pageNumber} / {totalPages}",
+        "align": "space-between"
+      },
+      "elements": [
+        {
+          "type": "component",
+          "src": "components/example-header.json",
+          "vars": {
+            "sectionLabel": "EXEMPLE DE GABARIT PDF"
+          }
+        },
+        {
+          "type": "spacer",
+          "height": 20
+        },
+        {
+          "type": "row",
+          "style": {
+            "alignItems": "center",
+            "gap": 16,
+            "marginBottom": 18
+          },
+          "children": [
+            {
+              "type": "image",
+              "src": "assets/logo.png",
+              "width": 56,
+              "height": 56,
+              "style": {
+                "borderRadius": "{{ styleVars.defaultBorderRadius | default: 6 }}"
+              }
+            },
+            {
+              "type": "column",
+              "children": [
+                {
+                  "type": "text",
+                  "text": "{{ product.name }}",
+                  "style": {
+                    "fontSize": "{{ styleVars.titleFontSize | default: 20 }}",
+                    "fontWeight": "bold",
+                    "color": "$theme.primary",
+                    "marginBottom": 4
+                  }
+                },
+                {
+                  "type": "text",
+                  "text": "Modèle : {{ product.model }} — Série : {{ product.serialNumber }}",
+                  "style": {
+                    "fontSize": 10.5,
+                    "color": "$theme.secondary",
+                    "fontWeight": "bold"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "divider",
+          "color": "$theme.primary",
+          "thickness": 2,
+          "marginVertical": 8
+        },
+        {
+          "type": "view",
+          "style": {
+            "backgroundColor": "{{ styleVars.customCardBg | default: '#f8fafc' }}",
+            "borderWidth": 1,
+            "borderColor": "$theme.border",
+            "borderRadius": "{{ styleVars.defaultBorderRadius | default: 6 }}",
+            "padding": 12,
+            "marginVertical": 12
+          },
+          "children": [
+            {
+              "type": "text",
+              "text": "DONNÉES CLIENT ISSUES DE VARS.JSON",
+              "style": {
+                "fontSize": 8,
+                "fontWeight": "bold",
+                "color": "$theme.muted",
+                "marginBottom": 4
+              }
+            },
+            {
+              "type": "text",
+              "text": "Client : {{ client.company }} ({{ client.site }})",
+              "style": {
+                "fontSize": 10.5,
+                "fontWeight": "bold",
+                "color": "$theme.text"
+              }
+            },
+            {
+              "type": "text",
+              "text": "Réf. Dossier : {{ client.reference }} — Date d'édition : {{ projectInfo.date }}",
+              "style": {
+                "fontSize": 8.5,
+                "color": "$theme.muted",
+                "marginTop": 2
+              }
+            }
+          ]
+        },
+        {
+          "type": "component",
+          "src": "components/example-alert.json",
+          "vars": {
+            "title": "Avertissement Paramétrable par Composant",
+            "message": "Ce bloc est un composant importé depuis 'components/example-alert.json'. Ses textes et ses couleurs sont alimentés par des variables personnalisées.",
+            "accentColor": "{{ styleVars.dangerColor }}",
+            "bgColor": "#fee2e2",
+            "textColor": "#991b1b"
+          }
+        },
+        {
+          "type": "text",
+          "text": "Composants Réutilisables en Grille Flexbox",
+          "style": {
+            "fontSize": 11.5,
+            "fontWeight": "bold",
+            "color": "$theme.primary",
+            "marginTop": 14,
+            "marginBottom": 8
+          }
+        },
+        {
+          "type": "row",
+          "style": {
+            "gap": 10
+          },
+          "children": [
+            {
+              "type": "component",
+              "src": "components/example-feature-card.json",
+              "vars": {
+                "title": "1. Variables Découplées",
+                "badgeText": "VARS.JSON",
+                "desc": "Les données sont isolées dans vars.json et injectées automatiquement via la syntaxe {{ variable }}."
+              }
+            },
+            {
+              "type": "component",
+              "src": "components/example-feature-card.json",
+              "vars": {
+                "title": "2. Primitives Atomiques",
+                "badgeText": "REACT-PDF",
+                "desc": "Toutes les briques (view, row, column, text, table, image) sont composées directement en JSON."
+              }
+            }
+          ]
+        },
+        {
+          "type": "spacer",
+          "flex": 1
+        },
+        {
+          "type": "row",
+          "style": {
+            "justifyContent": "space-between",
+            "alignItems": "center",
+            "borderTopWidth": 1,
+            "borderTopColor": "$theme.border",
+            "paddingTop": 8
+          },
+          "children": [
+            {
+              "type": "text",
+              "text": "Contact : {{ company.contact }}",
+              "style": { "fontSize": 8, "color": "$theme.muted" }
+            },
+            {
+              "type": "link",
+              "href": "{{ company.website }}",
+              "children": [
+                {
+                  "type": "text",
+                  "text": "{{ company.website }} →",
+                  "style": { "fontSize": 8, "fontWeight": "bold", "color": "$theme.primary" }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "page-2-technique",
+      "size": "A4",
+      "orientation": "portrait",
+      "padding": 40,
+      "footer": {
+        "show": true,
+        "format": "NoticeMaker Exemple — Page {pageNumber} / {totalPages}",
+        "align": "space-between"
+      },
+      "elements": [
+        {
+          "type": "component",
+          "src": "components/example-header.json",
+          "vars": {
+            "sectionLabel": "SPÉCIFICATIONS ET TESTS"
+          }
+        },
+        {
+          "type": "text",
+          "text": "1. Spécifications Techniques Constructeur",
+          "style": {
+            "fontSize": 12.5,
+            "fontWeight": "bold",
+            "color": "$theme.primary",
+            "marginTop": 6,
+            "marginBottom": 4
+          }
+        },
+        {
+          "type": "text",
+          "text": "Le tableau ci-dessous est généré par le sous-composant 'components/example-specs-table.json'.",
+          "style": {
+            "fontSize": 8.5,
+            "color": "$theme.muted",
+            "marginBottom": 8
+          }
+        },
+        {
+          "type": "component",
+          "src": "components/example-specs-table.json"
+        },
+        {
+          "type": "text",
+          "text": "2. Démonstration de Segments de Texte Enrichi",
+          "style": {
+            "fontSize": 12.5,
+            "fontWeight": "bold",
+            "color": "$theme.primary",
+            "marginTop": 14,
+            "marginBottom": 6
+          }
+        },
+        {
+          "type": "text",
+          "style": {
+            "fontSize": 9,
+            "lineHeight": 1.5,
+            "marginBottom": 10
+          },
+          "segments": [
+            { "text": "Le moteur NoticeMaker supporte les segments inline : " },
+            { "text": "du texte en gras, ", "bold": true },
+            { "text": "en italique, ", "italic": true },
+            { "text": "coloré en bleu, ", "color": "$theme.secondary", "bold": true },
+            { "text": "ou en alerte rouge. ", "color": "$theme.danger", "bold": true },
+            { "text": "Le tout dans un seul et même paragraphe fluide sans saut de ligne indésirable !" }
+          ]
+        },
+        {
+          "type": "component",
+          "src": "components/example-alert.json",
+          "vars": {
+            "title": "Conseil d'utilisation",
+            "message": "Vous pouvez tester l'édition en direct en cliquant sur 'Éditeur Live' : modifiez les variables dans vars.json et voyez la mise à jour instantanée du document !",
+            "accentColor": "$theme.secondary",
+            "bgColor": "#e0f2fe",
+            "textColor": "#0369a1"
+          }
+        }
+      ]
+    }
+  ]
+}
+

@@ -1,0 +1,90 @@
+{
+  "type": "column",
+  "style": {
+    "marginBottom": 16
+  },
+  "children": [
+    {
+      "type": "row",
+      "style": {
+        "alignItems": "center",
+        "justifyContent": "space-between",
+        "paddingBottom": 8
+      },
+      "children": [
+        {
+          "type": "row",
+          "style": {
+            "alignItems": "center",
+            "gap": 10
+          },
+          "children": [
+            {
+              "type": "image",
+              "src": "assets/logo.png",
+              "width": 24,
+              "height": 24,
+              "style": {
+                "borderRadius": 4
+              }
+            },
+            {
+              "type": "column",
+              "children": [
+                {
+                  "type": "text",
+                  "text": "{{ company.name }}",
+                  "style": {
+                    "fontSize": 11,
+                    "fontWeight": "bold",
+                    "color": "$theme.primary"
+                  }
+                },
+                {
+                  "type": "text",
+                  "text": "{{ company.department }}",
+                  "style": {
+                    "fontSize": 7.5,
+                    "color": "$theme.muted"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "column",
+          "style": {
+            "alignItems": "flex-end"
+          },
+          "children": [
+            {
+              "type": "text",
+              "text": "{{ sectionLabel | default: 'DOCUMENTATION EXEMPLE' }}",
+              "style": {
+                "fontSize": 8,
+                "fontWeight": "bold",
+                "color": "$theme.secondary"
+              }
+            },
+            {
+              "type": "text",
+              "text": "Version {{ projectInfo.version }} — {{ projectInfo.date }}",
+              "style": {
+                "fontSize": 7.5,
+                "color": "$theme.muted"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "divider",
+      "color": "$theme.border",
+      "thickness": 1,
+      "marginVertical": 0
+    }
+  ]
+}
+

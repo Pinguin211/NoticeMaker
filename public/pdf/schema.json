@@ -1,0 +1,72 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "NoticeMaker Pdf Project Definition",
+  "type": "object",
+  "required": ["pages"],
+  "properties": {
+    "$schema": { "type": "string" },
+    "meta": {
+      "type": "object",
+      "properties": {
+        "title": { "type": "string" },
+        "author": { "type": "string" },
+        "subject": { "type": "string" },
+        "keywords": { "type": ["array", "string"] },
+        "version": { "type": "string" }
+      }
+    },
+    "theme": {
+      "type": "object",
+      "properties": {
+        "colors": {
+          "type": "object",
+          "additionalProperties": { "type": "string" }
+        },
+        "fonts": {
+          "type": "object",
+          "additionalProperties": { "type": "string" }
+        }
+      }
+    },
+    "pages": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["elements"],
+        "properties": {
+          "id": { "type": "string" },
+          "size": { "type": "string", "enum": ["A4", "A3", "A5", "LETTER", "LEGAL"] },
+          "orientation": { "type": "string", "enum": ["portrait", "landscape"] },
+          "padding": { "type": ["number", "string"] },
+          "header": { "type": "object" },
+          "footer": { "type": "object" },
+          "elements": {
+            "type": "array",
+            "items": { "$ref": "#/definitions/element" }
+          }
+        }
+      }
+    }
+  },
+  "definitions": {
+    "element": {
+      "type": "object",
+      "required": ["type"],
+      "properties": {
+        "type": {
+          "type": "string",
+          "enum": ["view", "row", "column", "spacer", "divider", "text", "link", "image", "table", "component", "slot"]
+        },
+        "src": { "type": "string" },
+        "text": { "type": "string" },
+        "vars": { "type": "object" },
+        "style": { "type": "object" },
+        "children": {
+          "type": "array",
+          "items": { "$ref": "#/definitions/element" }
+        }
+      }
+    }
+  }
+}
+
