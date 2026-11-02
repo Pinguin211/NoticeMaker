@@ -1,5 +1,5 @@
 /* =============================================================================
-   ProjectEditor — Éditeur multi-fichiers intégré
+   ProjectEditor — Éditeur de code intégré avec sélecteur arborescent Dropdown
    ============================================================================= */
 
 .project-editor {
@@ -8,55 +8,476 @@
   height: 100%;
   background: #090d16;
   border-radius: 12px;
-  overflow: hidden;
   border: 1px solid rgba(255, 255, 255, 0.08);
+  position: relative;
 }
 
-.project-editor__tabs-bar {
+/* =============================================================================
+   1. Barre de navigation supérieure (Navbar)
+   ============================================================================= */
+
+.project-editor__nav-bar {
   display: flex;
   align-items: center;
+  gap: 8px;
+  background: #0d1424;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  padding: 6px 10px;
+  position: relative;
+  z-index: 40;
+}
+
+/* Conteneur pour le bouton dropdown et son popover */
+.project-editor__dropdown-wrapper {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+}
+
+/* Bouton sélecteur Dropdown principal */
+.project-editor__dropdown-btn {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  background: rgba(15, 23, 42, 0.95);
+  border: 1px solid rgba(56, 189, 248, 0.22);
+  border-radius: 7px;
+  padding: 6px 10px;
+  color: #f1f5f9;
+  cursor: pointer;
+  text-align: left;
+  transition: all 0.15s ease;
+  font-family: inherit;
+  box-sizing: border-box;
+}
+
+.project-editor__dropdown-btn:hover {
+  background: rgba(30, 41, 59, 0.95);
+  border-color: rgba(56, 189, 248, 0.45);
+  box-shadow: 0 0 12px rgba(56, 189, 248, 0.12);
+}
+
+.project-editor__dropdown-btn--open {
+  border-color: #38bdf8;
+  background: rgba(30, 41, 59, 1);
+  box-shadow: 0 0 16px rgba(56, 189, 248, 0.2);
+}
+
+.project-editor__dropdown-icon {
+  font-size: 15px;
+  flex-shrink: 0;
+}
+
+.project-editor__dropdown-label-group {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  flex: 1;
+  overflow: hidden;
+}
+
+.project-editor__dropdown-path {
+  font-size: 10px;
+  color: #64748b;
+  font-family: 'Fira Code', 'Cascadia Code', Consolas, monospace;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  line-height: 1.2;
+}
+
+.project-editor__dropdown-filename {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: #38bdf8;
+  font-family: 'Fira Code', 'Cascadia Code', Consolas, monospace;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  line-height: 1.3;
+}
+
+.project-editor__dropdown-badge {
+  font-size: 10px;
+  color: #94a3b8;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  padding: 2px 7px;
+  border-radius: 12px;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.project-editor__dropdown-arrow {
+  font-size: 11px;
+  color: #94a3b8;
+  margin-left: 2px;
+  flex-shrink: 0;
+  transition: transform 0.2s ease;
+}
+
+/* =============================================================================
+   2. Fenêtre Popover (Dropdown arborescent)
+   ============================================================================= */
+
+.project-editor__dropdown-popover {
+  position: absolute;
+  top: calc(100% + 5px);
+  left: 0;
+  width: 480px;
+  max-width: 95vw;
+  max-height: 520px;
+  background: #090e1a;
+  border: 1px solid rgba(56, 189, 248, 0.35);
+  border-radius: 10px;
+  box-shadow: 0 18px 45px -8px rgba(0, 0, 0, 0.8), 0 0 20px rgba(56, 189, 248, 0.15);
+  display: flex;
+  flex-direction: column;
+  z-index: 100;
+  overflow: hidden;
+  animation: popoverFadeIn 0.15s ease-out;
+}
+
+@keyframes popoverFadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* En-tête du Popover */
+.project-editor__popover-header {
+  padding: 10px 12px;
   background: #0f172a;
   border-bottom: 1px solid rgba(255, 255, 255, 0.08);
-  overflow-x: auto;
-  scrollbar-width: none;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
 }
 
-.project-editor__tabs-bar::-webkit-scrollbar {
-  display: none;
+.project-editor__popover-title-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
 }
 
-.project-editor__tab {
+.project-editor__popover-title {
   display: flex;
   align-items: center;
   gap: 6px;
-  padding: 10px 16px;
-  background: transparent;
-  border: none;
-  border-right: 1px solid rgba(255, 255, 255, 0.06);
+  font-size: 11.5px;
+  font-weight: 600;
+  color: #e2e8f0;
+  font-family: 'Fira Code', 'Cascadia Code', Consolas, monospace;
+}
+
+.project-editor__popover-folder-icon {
+  font-size: 13px;
+}
+
+.project-editor__popover-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.project-editor__popover-action-btn {
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.1);
   color: #94a3b8;
-  font-size: 12px;
+  font-size: 10px;
   font-family: inherit;
-  font-weight: 500;
+  padding: 2px 6px;
+  border-radius: 4px;
   cursor: pointer;
-  white-space: nowrap;
   transition: all 0.15s ease;
 }
 
-.project-editor__tab:hover {
-  background: rgba(255, 255, 255, 0.04);
+.project-editor__popover-action-btn:hover {
+  background: rgba(255, 255, 255, 0.12);
   color: #f1f5f9;
+  border-color: rgba(255, 255, 255, 0.2);
 }
 
-.project-editor__tab--active {
-  background: #090d16;
+.project-editor__popover-count {
+  font-size: 10px;
+  color: #38bdf8;
+  background: rgba(56, 189, 248, 0.12);
+  padding: 2px 7px;
+  border-radius: 10px;
+  font-weight: 500;
+}
+
+/* Ligne de recherche */
+.project-editor__popover-search-row {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.project-editor__search-icon {
+  position: absolute;
+  left: 9px;
+  font-size: 12px;
+  color: #64748b;
+  pointer-events: none;
+}
+
+.project-editor__popover-search {
+  width: 100%;
+  background: #050811;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 6px;
+  padding: 6px 28px 6px 28px;
+  color: #f8fafc;
+  font-size: 12px;
+  font-family: inherit;
+  outline: none;
+  box-sizing: border-box;
+  transition: all 0.15s ease;
+}
+
+.project-editor__popover-search:focus {
+  border-color: #38bdf8;
+  background: #070c18;
+  box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.2);
+}
+
+.project-editor__search-clear {
+  position: absolute;
+  right: 6px;
+  background: transparent;
+  border: none;
+  color: #94a3b8;
+  font-size: 11px;
+  cursor: pointer;
+  padding: 2px 6px;
+  border-radius: 4px;
+}
+
+.project-editor__search-clear:hover {
+  color: #fff;
+  background: rgba(255, 255, 255, 0.1);
+}
+
+/* Corps de l'arborescence (Scrollable) */
+.project-editor__popover-tree {
+  flex: 1;
+  overflow-y: auto;
+  max-height: 380px;
+  padding: 6px 0;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255, 255, 255, 0.15) transparent;
+}
+
+.project-editor__popover-tree::-webkit-scrollbar {
+  width: 6px;
+}
+
+.project-editor__popover-tree::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.15);
+  border-radius: 4px;
+}
+
+.project-editor__popover-empty {
+  padding: 24px;
+  text-align: center;
+  color: #64748b;
+  font-size: 12px;
+}
+
+/* Groupe dossier */
+.project-editor__tree-group {
+  margin-bottom: 2px;
+}
+
+.project-editor__tree-folder {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  background: rgba(255, 255, 255, 0.02);
+  color: #94a3b8;
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+  user-select: none;
+  transition: background 0.15s ease;
+  font-family: 'Fira Code', 'Cascadia Code', Consolas, monospace;
+}
+
+.project-editor__tree-folder:hover {
+  background: rgba(255, 255, 255, 0.06);
+  color: #e2e8f0;
+}
+
+.project-editor__folder-arrow {
+  font-size: 9px;
+  color: #64748b;
+  width: 10px;
+}
+
+.project-editor__folder-icon {
+  font-size: 13px;
+}
+
+.project-editor__folder-path {
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.project-editor__folder-count {
+  font-size: 9.5px;
+  background: rgba(255, 255, 255, 0.08);
+  color: #94a3b8;
+  padding: 1px 6px;
+  border-radius: 8px;
+}
+
+/* Fichiers sous un dossier */
+.project-editor__tree-files {
+  display: flex;
+  flex-direction: column;
+  padding: 2px 0;
+}
+
+.project-editor__tree-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 14px 6px 28px;
+  background: transparent;
+  border: none;
+  border-left: 2px solid transparent;
+  width: 100%;
+  text-align: left;
+  cursor: pointer;
+  color: #cbd5e1;
+  font-family: inherit;
+  transition: all 0.12s ease;
+}
+
+.project-editor__tree-item:hover {
+  background: rgba(56, 189, 248, 0.08);
+  color: #f8fafc;
+}
+
+.project-editor__tree-item--active {
+  background: rgba(56, 189, 248, 0.15);
+  border-left-color: #38bdf8;
   color: #38bdf8;
   font-weight: 600;
-  border-bottom: 2px solid #38bdf8;
 }
 
-.project-editor__tab-icon {
-  font-size: 14px;
+.project-editor__item-icon {
+  font-size: 13px;
+  flex-shrink: 0;
 }
+
+.project-editor__item-info {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-width: 0;
+}
+
+.project-editor__item-name {
+  font-size: 12px;
+  font-family: 'Fira Code', 'Cascadia Code', Consolas, monospace;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.project-editor__item-desc {
+  font-size: 10px;
+  color: #64748b;
+}
+
+.project-editor__item-badge {
+  font-size: 9.5px;
+  background: #0284c7;
+  color: #ffffff;
+  padding: 2px 6px;
+  border-radius: 4px;
+  font-weight: 600;
+}
+
+/* Pied de page du Popover */
+.project-editor__popover-footer {
+  padding: 8px 12px;
+  background: #0b1120;
+  border-top: 1px solid rgba(255, 255, 255, 0.06);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 10.5px;
+  color: #64748b;
+}
+
+.project-editor__popover-footer code {
+  color: #94a3b8;
+  font-family: 'Fira Code', monospace;
+}
+
+.project-editor__footer-hint {
+  font-size: 10px;
+  color: #475569;
+}
+
+/* =============================================================================
+   3. Raccourcis Rapides (Quick Tabs)
+   ============================================================================= */
+
+.project-editor__quick-tabs {
+  display: flex;
+  gap: 4px;
+  flex-shrink: 0;
+}
+
+.project-editor__quick-tab {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding: 6px 11px;
+  background: rgba(15, 23, 42, 0.7);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 6px;
+  color: #94a3b8;
+  font-size: 11.5px;
+  font-family: 'Fira Code', 'Cascadia Code', Consolas, monospace;
+  cursor: pointer;
+  transition: all 0.15s ease;
+  white-space: nowrap;
+}
+
+.project-editor__quick-tab:hover {
+  background: rgba(255, 255, 255, 0.06);
+  color: #f1f5f9;
+  border-color: rgba(255, 255, 255, 0.15);
+}
+
+.project-editor__quick-tab--active {
+  background: rgba(56, 189, 248, 0.15);
+  color: #38bdf8;
+  border-color: #38bdf8;
+  font-weight: 600;
+}
+
+.project-editor__quick-tab-icon {
+  font-size: 12px;
+}
+
+/* =============================================================================
+   4. Barre d'outils (Toolbar)
+   ============================================================================= */
 
 .project-editor__toolbar {
   display: flex;
@@ -94,8 +515,8 @@
   color: #cbd5e1;
   font-size: 11px;
   font-weight: 500;
-  padding: 3px 8px;
-  border-radius: 4px;
+  padding: 4px 10px;
+  border-radius: 5px;
   cursor: pointer;
   transition: background 0.15s ease;
 }
@@ -105,12 +526,18 @@
   color: #fff;
 }
 
+/* =============================================================================
+   5. Zone de saisie (Textarea)
+   ============================================================================= */
+
 .project-editor__content-area {
   flex: 1;
   display: flex;
   flex-direction: column;
   position: relative;
   overflow: hidden;
+  border-bottom-left-radius: 12px;
+  border-bottom-right-radius: 12px;
 }
 
 .project-editor__textarea {
@@ -148,4 +575,3 @@
   max-height: 80px;
   overflow-y: auto;
 }
-

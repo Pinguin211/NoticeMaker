@@ -98,10 +98,19 @@ function scanPdfProjects(publicDir: string): ProjectSummary[] {
     const componentsDir = path.join(projectDir, 'components')
     const components: string[] = []
     if (fs.existsSync(componentsDir) && fs.statSync(componentsDir).isDirectory()) {
-      const compFiles = fs.readdirSync(componentsDir)
-      for (const file of compFiles) {
-        if (file.endsWith('.json')) components.push(file)
+      const scanDir = (dir: string) => {
+        const dirEntries = fs.readdirSync(dir, { withFileTypes: true })
+        for (const e of dirEntries) {
+          const full = path.join(dir, e.name)
+          if (e.isDirectory()) {
+            scanDir(full)
+          } else if (e.isFile() && e.name.endsWith('.json')) {
+            const rel = path.relative(componentsDir, full).replace(/\\/g, '/')
+            components.push(rel)
+          }
+        }
       }
+      scanDir(componentsDir)
     }
 
     projects.push({
