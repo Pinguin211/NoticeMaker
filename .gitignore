@@ -29,10 +29,4 @@ dist-ssr/
 .DS_Store
 Thumbs.db
 
-# -----------------------------------------------------------------------------
-# Projets PDF (public/pdf/)
-# Ignorer tous les projets personnalisés créés dans public/pdf/
-# SAUF le projet d'exemple de référence (notice-example)
-# -----------------------------------------------------------------------------
-public/pdf/*/
-!public/pdf/notice-example/
+public

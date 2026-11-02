@@ -46,6 +46,8 @@ function evaluateExpression(rawExpression: string, vars: VarsMap): unknown {
           (defaultRaw.startsWith("'") && defaultRaw.endsWith("'"))
         ) {
           value = defaultRaw.slice(1, -1)
+        } else if (!isNaN(Number(defaultRaw)) && defaultRaw !== '') {
+          value = Number(defaultRaw)
         } else {
           value = defaultRaw
         }

@@ -39,6 +39,7 @@ export interface BaseElementProps {
   wrap?: boolean
   break?: boolean
   fixed?: boolean
+  minPresenceAhead?: number
 }
 
 export interface ViewElement extends BaseElementProps {

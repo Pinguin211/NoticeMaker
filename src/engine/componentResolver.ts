@@ -67,7 +67,18 @@ export function resolveElementTree(
   // 2. Cas du COMPONENT : charger le template, fusionner les variables, résoudre récursivement
   if (element.type === 'component') {
     const compKey = normalizeComponentKey(element.src)
-    const componentDef = context.components[compKey]
+    let componentDef = context.components[compKey]
+
+    // Fallback tolérant si le composant est dans un sous-dossier ou référencé par son nom court
+    if (!componentDef) {
+      const baseKey = compKey.split('/').pop() || compKey
+      const matchEntry = Object.entries(context.components).find(
+        ([k]) => k === baseKey || k.endsWith('/' + baseKey),
+      )
+      if (matchEntry) {
+        componentDef = matchEntry[1]
+      }
+    }
 
     if (!componentDef) {
       console.warn(`[componentResolver] Composant introuvable : ${element.src} (clé normalisée : ${compKey})`)
@@ -82,6 +93,17 @@ export function resolveElementTree(
 
     // Cloner et interpoler les variables dans la définition du composant
     const interpolatedDef = interpolateDeep(JSON.parse(JSON.stringify(componentDef)), mergedVars) as PdfElement
+
+    if (element.break !== undefined) interpolatedDef.break = element.break
+    if (element.wrap !== undefined) interpolatedDef.wrap = element.wrap
+    if (element.minPresenceAhead !== undefined) interpolatedDef.minPresenceAhead = element.minPresenceAhead
+
+    // Par défaut, empêcher qu'un conteneur de composant soit coupé par un saut de page (insécabilité par défaut)
+    // Sauf si wrap: true est explicitement spécifié par l'appelant ou dans le template du composant.
+    // Ne jamais appliquer wrap: false par défaut sur du Text (pour préserver le retour à la ligne multi-ligne)
+    if (interpolatedDef.type !== 'text' && interpolatedDef.wrap === undefined) {
+      interpolatedDef.wrap = false
+    }
 
     // Résoudre le composant en lui passant les enfants comme callerChildren
     return resolveElementTree(interpolatedDef, {

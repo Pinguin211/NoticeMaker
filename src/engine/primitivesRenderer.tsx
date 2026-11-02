@@ -29,6 +29,67 @@ export interface RenderContext {
   theme?: ThemeDefinition
   projectId: string
   resolveAssetUrl: (projectId: string, src: string) => string
+  parentWrap?: boolean
+}
+
+/**
+ * Détermine si un élément peut être découpé sur un saut de page.
+ * Si le conteneur parent est insécable (`parentWrap === false`), l'enfant est automatiquement insécable.
+ */
+export function shouldElementWrap(
+  el: { wrap?: boolean | string },
+  parentWrap?: boolean,
+): boolean {
+  if (parentWrap === false) return false
+  if (el.wrap === false || el.wrap === 'false') return false
+  return true
+}
+
+/**
+ * Construit les props de pagination pour @react-pdf/renderer.
+ * IMPORTANT : Dans @react-pdf/layout, les vérifications sont faites avec `'fixed' in child.props`
+ * et `'minPresenceAhead' in node.props`. Si la clé est présente même avec la valeur `undefined`,
+ * @react-pdf considère que l'élément est 'fixed' et refuse catégoriquement tout saut de page !
+ * Il ne faut donc injecter ces propriétés QUE si elles sont explicitement définies.
+ */
+export function getPaginationProps(
+  el: {
+    wrap?: boolean | string
+    break?: boolean
+    fixed?: boolean
+    minPresenceAhead?: number | string
+  },
+  parentWrap?: boolean,
+): {
+  wrap: boolean
+  break?: boolean
+  fixed?: boolean
+  minPresenceAhead?: number
+} {
+  const isWrap = shouldElementWrap(el, parentWrap)
+  const props: {
+    wrap: boolean
+    break?: boolean
+    fixed?: boolean
+    minPresenceAhead?: number
+  } = {
+    wrap: isWrap,
+  }
+
+  if (el.break === true) {
+    props.break = true
+  }
+  if (el.fixed === true) {
+    props.fixed = true
+  }
+  const minPres = typeof el.minPresenceAhead === 'string' && !isNaN(Number(el.minPresenceAhead))
+    ? Number(el.minPresenceAhead)
+    : el.minPresenceAhead
+  if (typeof minPres === 'number' && !isNaN(minPres) && minPres > 0) {
+    props.minPresenceAhead = minPres
+  }
+
+  return props
 }
 
 /**
@@ -89,13 +150,13 @@ function renderTextElement(el: TextElement, ctx: RenderContext, key: string | nu
     })
   }
 
+  const paginationProps = getPaginationProps(el, ctx.parentWrap)
+
   return (
     <Text
       key={key}
       style={style}
-      wrap={el.wrap !== false}
-      break={el.break}
-      fixed={el.fixed}
+      {...paginationProps}
     >
       {content}
     </Text>
@@ -117,6 +178,9 @@ function renderTableElement(el: TableElement, ctx: RenderContext, key: string | 
   const rows = el.rows || []
   const defaultColWidth = `${100 / Math.max(1, columns.length)}%`
 
+  const paginationProps = getPaginationProps(el, ctx.parentWrap)
+  const childCtx = paginationProps.wrap ? ctx : { ...ctx, parentWrap: false }
+
   return (
     <View
       key={key}
@@ -129,9 +193,7 @@ function renderTableElement(el: TableElement, ctx: RenderContext, key: string | 
         overflow: 'hidden',
         ...containerStyle,
       }}
-      wrap={el.wrap !== false}
-      break={el.break}
-      fixed={el.fixed}
+      {...paginationProps}
     >
       {/* En-tête du tableau */}
       {columns.length > 0 && (
@@ -177,6 +239,7 @@ function renderTableElement(el: TableElement, ctx: RenderContext, key: string | 
         return (
           <View
             key={rIdx}
+            wrap={false}
             style={{
               flexDirection: 'row',
               backgroundColor: rowBg,
@@ -220,7 +283,7 @@ function renderTableElement(el: TableElement, ctx: RenderContext, key: string | 
         )
       })}
 
-      {el.children && el.children.map((child, i) => renderPrimitiveElement(child, ctx, i))}
+      {el.children && el.children.map((child, i) => renderPrimitiveElement(child, childCtx, i))}
     </View>
   )
 }
@@ -238,15 +301,16 @@ export function renderPrimitiveElement(
       const el = element as ViewElement
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
       const style: any = resolveStyles(el.style, ctx.theme)
+      const paginationProps = getPaginationProps(el, ctx.parentWrap)
+      const childCtx = paginationProps.wrap ? ctx : { ...ctx, parentWrap: false }
+
       return (
         <View
           key={key}
           style={style}
-          wrap={el.wrap !== false}
-          break={el.break}
-          fixed={el.fixed}
+          {...paginationProps}
         >
-          {el.children && el.children.map((child, i) => renderPrimitiveElement(child, ctx, i))}
+          {el.children && el.children.map((child, i) => renderPrimitiveElement(child, childCtx, i))}
         </View>
       )
     }
@@ -263,18 +327,18 @@ export function renderPrimitiveElement(
       if (el.justify) rowStyle.justifyContent = el.justify
 
       const count = el.children?.length || 0
+      const paginationProps = getPaginationProps(el, ctx.parentWrap)
+      const childCtx = paginationProps.wrap ? ctx : { ...ctx, parentWrap: false }
 
       return (
         <View
           key={key}
           style={rowStyle}
-          wrap={el.wrap !== false}
-          break={el.break}
-          fixed={el.fixed}
+          {...paginationProps}
         >
           {el.children &&
             el.children.map((child, i) => {
-              const childNode = renderPrimitiveElement(child, ctx, i)
+              const childNode = renderPrimitiveElement(child, childCtx, i)
               if (el.gap && i < count - 1) {
                 return (
                   <React.Fragment key={i}>
@@ -301,18 +365,18 @@ export function renderPrimitiveElement(
       if (el.justify) colStyle.justifyContent = el.justify
 
       const count = el.children?.length || 0
+      const paginationProps = getPaginationProps(el, ctx.parentWrap)
+      const childCtx = paginationProps.wrap ? ctx : { ...ctx, parentWrap: false }
 
       return (
         <View
           key={key}
           style={colStyle}
-          wrap={el.wrap !== false}
-          break={el.break}
-          fixed={el.fixed}
+          {...paginationProps}
         >
           {el.children &&
             el.children.map((child, i) => {
-              const childNode = renderPrimitiveElement(child, ctx, i)
+              const childNode = renderPrimitiveElement(child, childCtx, i)
               if (el.gap && i < count - 1) {
                 return (
                   <React.Fragment key={i}>
@@ -332,8 +396,12 @@ export function renderPrimitiveElement(
       const style = resolveStyles(el.style, ctx.theme)
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
       const spacerStyle: any = { ...style }
-      if (el.height !== undefined) spacerStyle.height = el.height
-      if (el.width !== undefined) spacerStyle.width = el.width
+      if (el.height !== undefined) {
+        spacerStyle.height = typeof el.height === 'string' && !el.height.endsWith('%') && !isNaN(Number(el.height)) ? Number(el.height) : el.height
+      }
+      if (el.width !== undefined) {
+        spacerStyle.width = typeof el.width === 'string' && !el.width.endsWith('%') && !isNaN(Number(el.width)) ? Number(el.width) : el.width
+      }
       if (el.flex !== undefined) spacerStyle.flex = el.flex
 
       return <View key={key} style={spacerStyle} />
@@ -388,8 +456,12 @@ export function renderPrimitiveElement(
       const imageStyle: any = {
         ...style,
       }
-      if (el.width !== undefined) imageStyle.width = el.width
-      if (el.height !== undefined) imageStyle.height = el.height
+      if (el.width !== undefined) {
+        imageStyle.width = typeof el.width === 'string' && !el.width.endsWith('%') && !isNaN(Number(el.width)) ? Number(el.width) : el.width
+      }
+      if (el.height !== undefined) {
+        imageStyle.height = typeof el.height === 'string' && !el.height.endsWith('%') && !isNaN(Number(el.height)) ? Number(el.height) : el.height
+      }
       if (el.objectFit) imageStyle.objectFit = el.objectFit
       if (el.objectPosition) imageStyle.objectPosition = el.objectPosition
 

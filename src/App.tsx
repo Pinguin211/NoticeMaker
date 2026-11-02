@@ -157,7 +157,9 @@ export function App() {
       document.body.appendChild(a)
       a.click()
       document.body.removeChild(a)
-      URL.revokeObjectURL(url)
+      setTimeout(() => {
+        URL.revokeObjectURL(url)
+      }, 10000)
     } catch (err) {
       alert(`Erreur lors du téléchargement : ${err instanceof Error ? err.message : String(err)}`)
     } finally {

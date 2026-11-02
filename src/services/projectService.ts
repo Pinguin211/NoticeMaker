@@ -117,35 +117,40 @@ export async function loadProjectBundle(
     allComponentKeys.add(normalizeComponentKey(s))
   }
 
-  // 4. Charger tous les composants en parallèle
+  // 4. Charger récursivement tous les composants nécessaires (pages + sous-composants à toute profondeur)
   const components: Record<string, PdfElement> = {}
-  await Promise.all(
-    Array.from(allComponentKeys).map(async (key) => {
-      try {
-        const compUrl = `/pdf/${projectId}/components/${key}${revQuery}`
-        const compRes = await fetch(compUrl)
-        if (compRes.ok) {
-          const compJson = await compRes.json()
-          components[key] = compJson
+  const loadedKeys = new Set<string>()
+  let pendingKeys = Array.from(allComponentKeys)
 
-          // Vérifier si ce composant référence lui-même d'autres sous-composants
-          const subSources = extractComponentSources([compJson])
-          for (const subSrc of subSources) {
-            const subKey = normalizeComponentKey(subSrc)
-            if (!components[subKey] && !allComponentKeys.has(subKey)) {
-              allComponentKeys.add(subKey)
-              const subRes = await fetch(`/pdf/${projectId}/components/${subKey}${revQuery}`)
-              if (subRes.ok) {
-                components[subKey] = await subRes.json()
+  while (pendingKeys.length > 0) {
+    const nextKeys = new Set<string>()
+    await Promise.all(
+      pendingKeys.map(async (key) => {
+        if (loadedKeys.has(key)) return
+        loadedKeys.add(key)
+        try {
+          const compUrl = `/pdf/${projectId}/components/${key}${revQuery}`
+          const compRes = await fetch(compUrl)
+          if (compRes.ok) {
+            const compJson = await compRes.json()
+            components[key] = compJson
+
+            // Trouver les sous-composants référencés
+            const subSources = extractComponentSources([compJson])
+            for (const subSrc of subSources) {
+              const subKey = normalizeComponentKey(subSrc)
+              if (!loadedKeys.has(subKey) && !components[subKey]) {
+                nextKeys.add(subKey)
               }
             }
           }
+        } catch (err) {
+          console.warn(`[projectService] Erreur lors du chargement du composant ${key}:`, err)
         }
-      } catch (err) {
-        console.warn(`[projectService] Erreur lors du chargement du composant ${key}:`, err)
-      }
-    }),
-  )
+      }),
+    )
+    pendingKeys = Array.from(nextKeys)
+  }
 
   return {
     id: projectId,
