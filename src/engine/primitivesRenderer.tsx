@@ -150,13 +150,23 @@ function renderTextElement(el: TextElement, ctx: RenderContext, key: string | nu
     })
   }
 
-  const paginationProps = getPaginationProps(el, ctx.parentWrap)
+  // Sur un élément Text, wrap={false} dans React-PDF désactive le retour à la ligne multi-ligne (nowrap).
+  // Ne jamais propager parentWrap === false sur du Text : le conteneur View parent gère déjà l'insécabilité de pagination.
+  const textProps: { wrap?: boolean; break?: boolean } = {}
+  if (el.wrap === false || (el.wrap as unknown) === 'false') {
+    textProps.wrap = false
+  } else if (el.wrap === true || (el.wrap as unknown) === 'true') {
+    textProps.wrap = true
+  }
+  if (el.break === true) {
+    textProps.break = true
+  }
 
   return (
     <Text
       key={key}
       style={style}
-      {...paginationProps}
+      {...textProps}
     >
       {content}
     </Text>

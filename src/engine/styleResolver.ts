@@ -56,6 +56,8 @@ const NUMERIC_PROPERTIES = new Set([
   'left',
   'right',
   'gap',
+  'rowGap',
+  'columnGap',
   'opacity',
 ])
 
@@ -140,8 +142,11 @@ export function resolveStyles(style?: StyleObject | StyleObject[] | any, theme?:
   const resolved: Record<string, unknown> = {}
 
   for (const [key, rawValue] of Object.entries(style)) {
-    if (rawValue === undefined || rawValue === null) continue
-    resolved[key] = normalizeStyleValue(key, rawValue, theme)
+    if (rawValue === undefined || rawValue === null || rawValue === '') continue
+    const normalized = normalizeStyleValue(key, rawValue, theme)
+    if (normalized !== undefined) {
+      resolved[key] = normalized
+    }
   }
 
   return resolved
