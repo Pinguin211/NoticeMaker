@@ -48,6 +48,10 @@ function evaluateExpression(rawExpression: string, vars: VarsMap): unknown {
           value = defaultRaw.slice(1, -1)
         } else if (!isNaN(Number(defaultRaw)) && defaultRaw !== '') {
           value = Number(defaultRaw)
+        } else if (/^[a-zA-Z_][\w.]*$/.test(defaultRaw)) {
+          // Ex: {{ titleFontSize | default: typography.hero }}
+          const fromVars = getDeepValue(vars, defaultRaw)
+          value = fromVars !== undefined ? fromVars : defaultRaw
         } else {
           value = defaultRaw
         }

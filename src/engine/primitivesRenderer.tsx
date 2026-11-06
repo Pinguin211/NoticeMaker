@@ -19,17 +19,39 @@ import type {
   DividerElement,
   TextElement,
   LinkElement,
+  PageRefElement,
   ImageElement,
   TableElement,
   TextSegment,
 } from './types'
 import { resolveStyles, resolveThemeToken } from './styleResolver'
+import type { PageRefRegistry } from './pageRefRegistry'
 
 export interface RenderContext {
   theme?: ThemeDefinition
   projectId: string
   resolveAssetUrl: (projectId: string, src: string) => string
   parentWrap?: boolean
+  pageRefRegistry?: PageRefRegistry | null
+}
+
+/** Normalise une ancre interne (#id) si le # est oublié. */
+function normalizeLinkHref(href: string): string {
+  if (!href) return href
+  if (
+    href.startsWith('#') ||
+    href.startsWith('http://') ||
+    href.startsWith('https://') ||
+    href.startsWith('mailto:') ||
+    href.startsWith('tel:')
+  ) {
+    return href
+  }
+  // Id de page interne sans # → ancre PDF
+  if (/^[a-zA-Z][\w-]*$/.test(href)) {
+    return `#${href}`
+  }
+  return href
 }
 
 /**
@@ -165,6 +187,7 @@ function renderTextElement(el: TextElement, ctx: RenderContext, key: string | nu
   return (
     <Text
       key={key}
+      id={el.id}
       style={style}
       {...textProps}
     >
@@ -317,6 +340,7 @@ export function renderPrimitiveElement(
       return (
         <View
           key={key}
+          id={el.id}
           style={style}
           {...paginationProps}
         >
@@ -445,7 +469,7 @@ export function renderPrimitiveElement(
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
       const style: any = resolveStyles(el.style, ctx.theme)
       return (
-        <Link key={key} src={el.href} style={style}>
+        <Link key={key} id={el.id} src={normalizeLinkHref(el.href)} style={style}>
           {el.text ||
             (el.children &&
               el.children.map((child, i) => {
@@ -454,6 +478,25 @@ export function renderPrimitiveElement(
                 return renderTextSegment(child as TextSegment, i, ctx.theme)
               }))}
         </Link>
+      )
+    }
+
+    case 'page-ref': {
+      const el = element as PageRefElement
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      const style: any = resolveStyles(el.style, ctx.theme)
+      const prefix = el.prefix ?? ''
+      const registry = ctx.pageRefRegistry
+      return (
+        <Text
+          key={key}
+          id={el.id}
+          style={style}
+          render={() => {
+            const n = registry?.get(el.ref) ?? null
+            return n != null ? `${prefix}${n}` : '—'
+          }}
+        />
       )
     }
 

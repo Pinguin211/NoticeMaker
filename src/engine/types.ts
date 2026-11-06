@@ -29,6 +29,15 @@ export interface ThemeDefinition {
     code?: string
     [key: string]: string | undefined
   }
+  /** Échelle typo résolue (pt) : $theme.fontSize.body, $theme.fontSize.title, … */
+  fontSize?: Record<string, number>
+  /** Config brute éventuelle (base + scale) avant résolution moteur. */
+  typography?: {
+    base?: number
+    scale?: Record<string, number>
+    sizes?: Record<string, number>
+    [key: string]: unknown
+  }
 }
 
 export type StyleObject = Record<string, string | number | boolean | undefined>
@@ -102,6 +111,18 @@ export interface LinkElement extends BaseElementProps {
   children?: (TextSegment | string | PdfElement)[]
 }
 
+/**
+ * Référence dynamique au numéro de page d'une destination (id de page).
+ * Résolu à la 2e passe de layout React-PDF via PageRefRegistry.
+ */
+export interface PageRefElement extends BaseElementProps {
+  type: 'page-ref'
+  /** Id de page cible (ex: "user-guide-catalogues") */
+  ref: string
+  /** Préfixe affiché devant le numéro (ex: "p. ") */
+  prefix?: string
+}
+
 export interface ImageElement extends BaseElementProps {
   type: 'image'
   src: string
@@ -150,6 +171,7 @@ export type PdfElement =
   | DividerElement
   | TextElement
   | LinkElement
+  | PageRefElement
   | ImageElement
   | TableElement
   | ComponentElement
